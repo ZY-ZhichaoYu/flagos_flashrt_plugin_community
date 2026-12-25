@@ -1,0 +1,35 @@
+{
+  "repo": "nvidia/GR00T-N1.7-LIBERO",
+  "revision": "658540327860f93dd2cb9c1ed3e3b10fb792a0eb",
+  "license": "NVIDIA Open Model License",
+  "files": {
+    "LICENSE": [
+      10350,
+      "5e434ef2817a53e71d0c65c409ee3db0c4d1333f4e49589ec4fd4cf9dd9f44b4"
+    ],
+    "NOTICE": [
+      91,
+      "47d193b9e84f19302c148f8967bd054aa590e5e961141b0f3574d4f9f850e967"
+    ],
+    "libero_10/config.json": [
+      2266,
+      "ce763f74ad1cda2ca9e67491229cbc5810d83cae675cb4dad839a69a9731fd97"
+    ],
+    "libero_10/embodiment_id.json": [
+      2145,
+      "abc4a749389837416a102d9455a8c089336f2e417afb18565703b9944974bc35"
+    ],
+    "libero_10/model-00001-of-00002.safetensors": [
+      4990519232,
+      "39b7beaadd9a06c87502f2b741a36f939b84941f37fef757c6177e54e34a5eff"
+    ],
+    "libero_10/model-00002-of-00002.safetensors": [
+      1919980184,
+      "8c4fa56f1b4f25a1a842c811e8a12d2bf6d77d73942f9a04f5b876a11bd6d703"
+    ],
+    "libero_10/processor_config.json": [
+      26935,
+      "545bb44c7d8caaf5ac82df55b90831271a1469a4e48adcc9a5f469f064f4e121"
+    ]
+  }
+}

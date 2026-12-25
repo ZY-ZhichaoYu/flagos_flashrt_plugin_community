@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flagos-flashrt-plugin"
+version = "0.1.0.dev3"
+description = "Source-built FlashRT sessions for FlagScale"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+trial = ["PyYAML>=6,<7", "numpy>=2,<3"]
+
+[project.scripts]
+flagos-flashrt = "flagos_flashrt_plugin.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["flagos_flashrt_plugin*"]
