@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 324" width="1200" height="324" role="img" aria-labelledby="title">
   <title id="title">FlagScale V1 dispatches a worker. Each FlashRT session selects one model adapter.</title>
   <rect width="1200" height="324" rx="18" fill="#0f1217"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="322.5" rx="17.25" fill="none" stroke="#263140" stroke-width="1.5"/>
   <g fill="none" stroke="#45df89" stroke-width="2.5">
     <path d="M238 162H300M478 162H542M780 162H866M816 162V67H866M816 162V257H866"/>
     <path d="m286 155 8 7-8 7m242-14 8 7-8 7M850 60l8 7-8 7m0 81 8 7-8 7m0 81 8 7-8 7"/>

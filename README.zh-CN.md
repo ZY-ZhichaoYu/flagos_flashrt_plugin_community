@@ -1,6 +1,6 @@
-<h1 align="center">
+<p align="center">
   <img src="docs/assets/banner.svg" alt="FlashRT 接入 FlagScale 推理插件" width="100%">
-</h1>
+</p>
 
 <p align="center">
   <a href="https://github.com/ZY-ZhichaoYu/flagos_flashrt_plugin_community/tree/v0.1.0.dev4"><img src="https://img.shields.io/badge/版本-0.1.0.dev4-14c8ff?style=flat-square" alt="版本 0.1.0.dev4"></a>

@@ -1,6 +1,6 @@
-<h1 align="center">
+<p align="center">
   <img src="docs/assets/banner.svg" alt="FlashRT for FlagScale — Python inference plugin" width="100%">
-</h1>
+</p>
 
 <p align="center">
   <a href="https://github.com/ZY-ZhichaoYu/flagos_flashrt_plugin_community/tree/v0.1.0.dev4"><img src="https://img.shields.io/badge/version-0.1.0.dev4-14c8ff?style=flat-square" alt="Version 0.1.0.dev4"></a>
