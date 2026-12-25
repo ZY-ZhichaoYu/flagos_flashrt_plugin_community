@@ -29,7 +29,7 @@
   </g>
   <g font-family="Arial,Helvetica,sans-serif">
     <g transform="translate(52 47)" fill="#18c7f9"><path d="M0 0h13L5 16H-8zM18 0h13l-8 16H10z"/></g>
-    <text x="98" y="62" font-size="18" font-weight="bold" letter-spacing="3" fill="#36ceff">INFERENCE PLUGIN   /   0.1.0.dev3</text>
+    <text x="98" y="62" font-size="18" font-weight="bold" letter-spacing="3" fill="#36ceff">INFERENCE PLUGIN   /   0.1.0.dev4   /   APACHE-2.0</text>
     <text x="44" y="154" font-size="70" font-weight="bold" letter-spacing="-2" fill="#f5f9ff">FlashRT <tspan font-size="45" font-weight="normal" fill="#9daab9">for</tspan> FlagScale</text>
     <path d="M50 184H592" stroke="#374656" stroke-width="1.5"/>
     <g font-size="24" font-weight="bold">

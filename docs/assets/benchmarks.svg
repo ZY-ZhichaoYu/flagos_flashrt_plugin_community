@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">FlagScale V1 + FlashRT 0.1.0.dev4 Benchmark Summary on RTX 5060 Ti 16 GB</title>
+  <desc id="desc">Steady policy-API median latency comparison across pi0.5, GR00T N1.7, and Qwen3-4B on RTX 5060 Ti 16 GB using the safe control build of FlashRT PR #328 and the same 0.1.0.dev4 plugin wheel.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#0f1217"/>
+      <stop offset="100%" stop-color="#151c26"/>
+    </linearGradient>
+    <linearGradient id="barCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#38d9ff"/>
+    </linearGradient>
+    <linearGradient id="barCyanLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#67e8f9"/>
+    </linearGradient>
+    <linearGradient id="barAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ffd050"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#53ed96"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="470" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="468.5" rx="17.25" fill="none" stroke="#263140" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="bold" letter-spacing="2.4" fill="#36ceff">SAME-WHEEL BENCHMARK  /  RTX 5060 Ti 16 GB (36 SM)  /  FLASHRT PR #328 CONTROL BUILD</text>
+    <text x="36" y="72" font-size="24" font-weight="bold" fill="#f3f7ff">Steady Policy-API Median Latency (ms, lower is better)</text>
+    <text x="1164" y="72" font-size="13" fill="#8b9db2" text-anchor="end">FlagScale V1 + dev4 C vs FlashRT direct B · 12/12 bitwise exact per row</text>
+  </g>
+
+  <line x1="36" y1="88" x2="1164" y2="88" stroke="#24303e" stroke-width="1"/>
+
+  <!-- Gridlines (chart x from 380 to 880 -> 500px = 100ms => 5.0 px/ms) -->
+  <g stroke="#1e2835" stroke-width="1" stroke-dasharray="4 4">
+    <line x1="380" y1="100" x2="380" y2="342"/>
+    <line x1="480" y1="100" x2="480" y2="342"/>
+    <line x1="630" y1="100" x2="630" y2="342"/>
+    <line x1="780" y1="100" x2="780" y2="342"/>
+    <line x1="880" y1="100" x2="880" y2="342"/>
+  </g>
+  <!-- 30 ms reference highlight line (x = 380 + 150 = 530) -->
+  <line x1="530" y1="100" x2="530" y2="342" stroke="#53ed96" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+  <!-- Axis ticks -->
+  <g font-family="monospace" font-size="12" fill="#7c8fa4" text-anchor="middle">
+    <text x="380" y="358">0 ms</text>
+    <text x="480" y="358">20 ms</text>
+    <text x="530" y="358" fill="#53ed96" font-weight="bold">30 ms</text>
+    <text x="630" y="358">50 ms</text>
+    <text x="780" y="358">80 ms</text>
+    <text x="880" y="358">100 ms</text>
+  </g>
+
+  <!-- Row 1: pi0.5 BF16 (96.737 ms -> 483.7 px) -->
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="36" y="125" font-size="16" font-weight="bold" fill="#e6f0ff">π0.5 · BF16 (flagscale-hf457)</text>
+    <text x="36" y="143" font-size="12" fill="#8b9db2">50-step / 144 tok · A2 native ref: 229.29 ms (2.37×)</text>
+    <rect x="380" y="112" width="484" height="26" rx="6" fill="url(#barCyan)" opacity="0.88"/>
+    <text x="876" y="130" font-size="15" font-weight="bold" fill="#38d9ff">96.74 ms</text>
+    <text x="1164" y="130" font-size="12" fill="#8b9db2" text-anchor="end">B 96.78 ms · 0/150 flips</text>
+  </g>
+
+  <!-- Row 2: pi0.5 NVFP4 Skinny 50-step (33.088 ms -> 165.4 px) -->
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="36" y="173" font-size="16" font-weight="bold" fill="#e6f0ff">π0.5 · NVFP4 Skinny (50-step)</text>
+    <text x="36" y="191" font-size="12" fill="#8b9db2">50-step / 144 tok · PDL=0 · safe control</text>
+    <rect x="380" y="160" width="165" height="26" rx="6" fill="url(#barCyan)"/>
+    <text x="557" y="178" font-size="15" font-weight="bold" fill="#38d9ff">33.09 ms</text>
+    <text x="1164" y="178" font-size="12" fill="#8b9db2" text-anchor="end">B 33.08 ms · Δ +0.006 ms</text>
+  </g>
+
+  <!-- Row 3: pi0.5 NVFP4 Skinny 10-step light-load check (21.387 ms -> 106.9 px) -->
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="36" y="221" font-size="16" font-weight="bold" fill="#c7f9ff">π0.5 · NVFP4 Skinny (10-step*)</text>
+    <text x="36" y="239" font-size="12" fill="#8b9db2">10-step / 13 tok · PR #328 workload check*</text>
+    <rect x="380" y="208" width="107" height="26" rx="6" fill="url(#barCyanLight)"/>
+    <text x="499" y="226" font-size="15" font-weight="bold" fill="#67e8f9">21.39 ms</text>
+    <text x="1164" y="226" font-size="12" fill="#8b9db2" text-anchor="end">B 21.41 ms · Δ −0.025 ms</text>
+  </g>
+
+  <!-- Row 4: GR00T N1.7 NVFP4 (23.946 ms -> 119.7 px) -->
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="36" y="269" font-size="16" font-weight="bold" fill="#e6f0ff">GR00T N1.7 · NVFP4</text>
+    <text x="36" y="287" font-size="12" fill="#8b9db2">libero10-nvfp4 · 40-step / 149 tok · FUSED=OFF</text>
+    <rect x="380" y="256" width="120" height="26" rx="6" fill="url(#barAmber)"/>
+    <text x="512" y="274" font-size="15" font-weight="bold" fill="#ffd050">23.95 ms</text>
+    <text x="1164" y="274" font-size="12" fill="#8b9db2" text-anchor="end">B 23.92 ms · dual-cam OK</text>
+  </g>
+
+  <!-- Row 5: Qwen3-4B BF16 (22.545 ms -> 112.7 px) -->
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="36" y="317" font-size="16" font-weight="bold" fill="#e6f0ff">Qwen3-4B · BF16 (prefill-last)</text>
+    <text x="36" y="335" font-size="12" fill="#8b9db2">64 tok · 0 regression vs bd212862</text>
+    <rect x="380" y="304" width="113" height="26" rx="6" fill="url(#barGreen)"/>
+    <text x="505" y="322" font-size="15" font-weight="bold" fill="#53ed96">22.54 ms</text>
+    <text x="1164" y="322" font-size="12" fill="#8b9db2" text-anchor="end">B 22.55 ms · Δ −0.002 ms</text>
+  </g>
+
+  <!-- Bottom KPI strip -->
+  <g>
+    <rect x="36" y="378" width="268" height="68" rx="10" fill="#131922" stroke="#263242"/>
+    <rect x="322" y="378" width="268" height="68" rx="10" fill="#131922" stroke="#263242"/>
+    <rect x="608" y="378" width="268" height="68" rx="10" fill="#131922" stroke="#263242"/>
+    <rect x="894" y="378" width="270" height="68" rx="10" fill="#12241d" stroke="#39c97b"/>
+  </g>
+  <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle">
+    <text x="170" y="408" font-size="22" font-weight="bold" fill="#38d9ff">688 LOC</text>
+    <text x="170" y="430" font-size="12" fill="#95a7bc">8 Python modules · 0 core deps</text>
+
+    <text x="456" y="408" font-size="22" font-weight="bold" fill="#ffd050">+65 / −18 LOC</text>
+    <text x="456" y="430" font-size="12" fill="#95a7bc">dev3 → dev4 for FlashRT PR #328</text>
+
+    <text x="742" y="408" font-size="22" font-weight="bold" fill="#f3f7ff">0 Lines</text>
+    <text x="742" y="430" font-size="12" fill="#95a7bc">edited in FlagScale source</text>
+
+    <text x="1029" y="408" font-size="22" font-weight="bold" fill="#53ed96">48 / 48 Pairs</text>
+    <text x="1029" y="430" font-size="12" fill="#b7f3d0">B vs C bitwise identical (&lt;0.03 ms Δ)</text>
+  </g>
+</svg>
