@@ -6,7 +6,7 @@
   </defs>
   <rect width="1200" height="280" rx="20" fill="url(#bg)"/>
   <rect x="630" width="570" height="280" fill="url(#dots)"/>
-  <g fill="none" stroke-width="2.3">
+  <g transform="translate(238 0) scale(.80 1)" fill="none" stroke-width="2.3">
     <path d="M656 238C790 250 806 12 928 103S1090 263 1245 -50" stroke="#14c8ff" opacity="0.25"/>
     <path d="M656 232C790 240 806 26 928 108S1090 248 1245 -41" stroke="#14c8ff" opacity="0.28500000000000003"/>
     <path d="M656 226C790 230 806 40 928 113S1090 233 1245 -32" stroke="#14c8ff" opacity="0.32"/>
