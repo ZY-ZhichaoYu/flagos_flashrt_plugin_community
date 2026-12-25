@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-labelledby="title">
+  <title id="title">FlashRT for FlagScale — Python inference plugin</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#0f1217"/><stop offset="1" stop-color="#171e27"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#88bad7" opacity=".25"/></pattern>
+  </defs>
+  <rect width="1200" height="280" rx="20" fill="url(#bg)"/>
+  <rect x="630" width="570" height="280" fill="url(#dots)"/>
+  <g fill="none" stroke-width="2.3">
+    <path d="M656 238C790 250 806 12 928 103S1090 263 1245 -50" stroke="#14c8ff" opacity="0.25"/>
+    <path d="M656 232C790 240 806 26 928 108S1090 248 1245 -41" stroke="#14c8ff" opacity="0.28500000000000003"/>
+    <path d="M656 226C790 230 806 40 928 113S1090 233 1245 -32" stroke="#14c8ff" opacity="0.32"/>
+    <path d="M656 220C790 220 806 54 928 118S1090 218 1245 -23" stroke="#14c8ff" opacity="0.355"/>
+    <path d="M656 214C790 210 806 68 928 123S1090 203 1245 -14" stroke="#14c8ff" opacity="0.39"/>
+    <path d="M656 208C790 200 806 82 928 128S1090 188 1245 -5" stroke="#14c8ff" opacity="0.42500000000000004"/>
+    <path d="M656 202C790 190 806 96 928 133S1090 173 1245 4" stroke="#14c8ff" opacity="0.46"/>
+    <path d="M656 196C790 180 806 110 928 138S1090 158 1245 13" stroke="#14c8ff" opacity="0.495"/>
+    <path d="M656 190C790 170 806 124 928 143S1090 143 1245 22" stroke="#14c8ff" opacity="0.53"/>
+    <path d="M656 184C790 160 806 138 928 148S1090 128 1245 31" stroke="#14c8ff" opacity="0.5650000000000001"/>
+    <path d="M656 178C790 150 806 152 928 153S1090 113 1245 40" stroke="#54ea93" opacity="0.6000000000000001"/>
+    <path d="M656 172C790 140 806 166 928 158S1090 98 1245 49" stroke="#54ea93" opacity="0.635"/>
+    <path d="M656 166C790 130 806 180 928 163S1090 83 1245 58" stroke="#54ea93" opacity="0.67"/>
+    <path d="M656 160C790 120 806 194 928 168S1090 68 1245 67" stroke="#54ea93" opacity="0.7050000000000001"/>
+    <path d="M656 154C790 110 806 208 928 173S1090 53 1245 76" stroke="#54ea93" opacity="0.74"/>
+    <path d="M656 148C790 100 806 222 928 178S1090 38 1245 85" stroke="#54ea93" opacity="0.775"/>
+    <path d="M656 142C790 90 806 236 928 183S1090 23 1245 94" stroke="#54ea93" opacity="0.81"/>
+    <path d="M656 136C790 80 806 250 928 188S1090 8 1245 103" stroke="#54ea93" opacity="0.8450000000000001"/>
+    <path d="M656 130C790 70 806 264 928 193S1090 -7 1245 112" stroke="#54ea93" opacity="0.8800000000000001"/>
+  </g>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <g transform="translate(52 47)" fill="#18c7f9"><path d="M0 0h13L5 16H-8zM18 0h13l-8 16H10z"/></g>
+    <text x="98" y="62" font-size="18" font-weight="bold" letter-spacing="3" fill="#36ceff">INFERENCE PLUGIN   /   0.1.0.dev3</text>
+    <text x="44" y="154" font-size="70" font-weight="bold" letter-spacing="-2" fill="#f5f9ff">FlashRT <tspan font-size="45" font-weight="normal" fill="#9daab9">for</tspan> FlagScale</text>
+    <path d="M50 184H592" stroke="#374656" stroke-width="1.5"/>
+    <g font-size="24" font-weight="bold">
+      <text x="50" y="232" fill="#33ccff">π0.5</text>
+      <text x="146" y="232" fill="#ffd050">GR00T N1.7</text>
+      <text x="346" y="232" fill="#53ed96">Qwen3-4B</text>
+    </g>
+  </g>
+</svg>

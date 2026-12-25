@@ -1,32 +1,34 @@
-# 插件维护与合并检查
+# Maintaining the FlashRT plugin
 
-**0.1.0.dev3**　入口见 [README](README.md)，环境和调用示例见[复现步骤](REPRODUCE.md)。
+**English** · [简体中文](MAINTENANCE.zh-CN.md)　|　[Home](README.md)
 
-## 判断改动范围
+**0.1.0.dev3** — See [Build and run](REPRODUCE.md) for environment setup, preview commands and a worker example.
 
-| 改动 | 何时适用 | 合并前核对 |
+## 01 · Choose the smallest change
+
+| Change | When to use it | Review before merging |
 |---|---|---|
-| 配置 | 已登记的模型、精度和 profile 足以表达需求 | 有效请求可解析，未知模型、错误精度、额外字段会被拒绝 |
-| 参数映射 | 公开前端可复用，字段、布局或数值约定不同 | 保留原映射并分开测量。例如 [π0.5](src/flagos_flashrt_plugin/pi05.py) 兼容选项仅在内存调整投影缩放，需比较完整动作和关键维度 |
-| 专用适配器 | 权重、准备过程或输出语义变化 | 实现 `verify_checkpoint` 和 `Engine.prepare/predict/evidence`，声明 `BINARIES` 与 `MAPPED`，更新[显式注册表](src/flagos_flashrt_plugin/__init__.py)、示例及模型资产清单 |
-| 核心接口 | 请求、会话或平台派发不能表达新行为 | 先写明版本迁移、旧调用方处理和回退方式，再对受影响模型逐一回归。持续解码、多机和后台作业需要另行设计 |
+| Configuration | An existing model, precision and profile express the request. | Accept valid requests. Reject unknown models, incorrect precision and extra fields. |
+| Parameter mapping | The frontend is reusable but field names, layout or numerical conventions differ. | Preserve the original mapping. For example, [π0.5](src/flagos_flashrt_plugin/pi05.py) adjusts projection scaling in memory. Compare the full action tensor and critical dimensions separately. |
+| Dedicated adapter | Checkpoint checks, preparation or output semantics change. | Implement `verify_checkpoint` and `Engine.prepare/predict/evidence`. Declare `BINARIES` and `MAPPED`. Update the [registry](src/flagos_flashrt_plugin/__init__.py), examples and asset manifest. |
+| Core interface | A new behavior exceeds the request, session or dispatch contract. | Document migration, existing callers and rollback. Test every affected model. Continuous decoding, multi-host execution and background jobs need separate designs. |
 
-## 版本与调用边界
+## 02 · Keep the integration reproducible
 
-- **锁定构建。** 核对 [SOURCES](src/flagos_flashrt_plugin/integrity.py) 中 FlashRT、FlagScale 的完整提交与目录指纹。构建配方位于 `recipes/`，修改版本时同步检查源码准备、CUTLASS、CUDA、Python ABI、GPU 架构、扩展清单及权重摘要。Python 包声明的最低版本不能代替 CUDA 扩展的 ABI 要求。
-- **注册范围。** 在新的启动进程先用 [register(worker, output)](src/flagos_flashrt_plugin/flagscale_backend.py) 注册，再在同一进程调用固定版 FlagScale V1 CLI。使用受信任的本地入口和独立输出目录。注册只在当前进程有效，默认 CLI 不会自动发现插件。若已有同名后端或允许列表结构变化，停止并检查兼容性。
-- **执行范围。** 仅覆盖单机单进程前台。`preview` 对应 `--dryrun`，`plan` 和 `C` 对应 `--test`，后两者均会启动子进程。真实 worker 必须校验请求 ID、阶段和已核对的计划。计划阶段不得加载模型。仅实际推理阶段允许打开会话。不要执行预览生成的脚本来尝试推理。
-- **证据范围。** π0.5、Qwen3、GR00T 的既有实机验证分别对应 dev1、dev2、dev3。合入同一源码树后仍需固定一份候选构建复测三个模型，不能沿用旧结果宣称同版通过。
+- **Build.** Check full commit IDs and tree fingerprints in [SOURCES](src/flagos_flashrt_plugin/integrity.py). When updating the [recipes](recipes/), review source staging, CUTLASS, CUDA, Python ABI, GPU architecture, extensions and checkpoint hashes together. The minimum Python version for the package does not determine the CUDA extension ABI.
+- **Registration.** Call [register(worker, output)](src/flagos_flashrt_plugin/flagscale_backend.py) in a fresh process before invoking the pinned FlagScale V1 CLI in that same process. Use a trusted local worker and a separate output directory. Stop if a backend already has that name or if the allowlist changes structure.
+- **Dispatch.** Use a single foreground process on one host. The `preview` stage uses `--dryrun`. Both `plan` and `C` use `--test` and launch a subprocess. Validate the request ID, stage and approved plan. Only stage `C` may open an inference session. Never repurpose the preview script for inference.
+- **Evidence.** The previous π0.5, Qwen3 and GR00T runs used dev1, dev2 and dev3 respectively. Before reporting all three as passing on a single version, repeat the tests with one candidate build.
 
-## 运行异常与超时
+## 03 · Handle failures and timeouts
 
-由外层作业管理器在启动前检查设备空闲、资源、只读挂载和作业归属，设定独立超时并保留进程状态。插件自身不管理设备、容器或超时。GR00T 已验证路径限定 `libero10-nvfp4` 和 `FLASHRT_ENABLE_GROOT_N17_FUSED=OFF`。既有短测使用 90 秒外层上限，不启用旧 INT8 融合扩展。
+The job manager owns GPU availability checks, resource limits, read-only mounts, job ownership, timeouts and process records. The plugin does not manage containers or devices. Earlier short runs used a 90-second external timeout. For GR00T, stay on `libero10-nvfp4` with `FLASHRT_ENABLE_GROOT_N17_FUSED=OFF`. Keep the old INT8 fused extension disabled.
 
-计划变化、加载来源异常、张量不匹配或超时均应中止本次调用。保留最后完成阶段、错误和退出码。只回收可确认属于本次请求的作业。若无法确认退出或设备监控异常，停止后续任务并交由维护方处理。禁止盲目重提或自动重置设备。缺少输出时不登记成功或推理耗时。
+Stop on a changed plan, unexpected library origin, tensor mismatch or timeout. Record the last completed stage, error and exit code. Reclaim only jobs belonging to the request. If process exit is uncertain or device monitoring looks abnormal, pause subsequent work and contact the operator. Never reset the device automatically or blindly retry. Missing outputs cannot count as successful requests or latency measurements.
 
-## 合并与发布前
+## 04 · Before merging or releasing
 
-- [ ] 在干净环境执行 `python -I -S -B -m unittest discover -s tests`。按[契约测试](tests/test_contracts.py)补齐请求拒绝、资产变更、注册冲突、调用顺序及错误输入。模拟测试不覆盖真实算子。
-- [ ] 复核 [pyproject.toml](pyproject.toml) 与包内版本、CLI、依赖和 wheel 内容。核对源码、配方与构建摘要。确认归档未夹带凭证、模型资产、运行日志或未审查的二进制。
-- [ ] 先验证计划和预览，再在经批准的隔离环境内做独立直调与平台调用对照。固定输入、精度、构建和计时边界，记录输出、实际加载扩展、误差和失败用例。任务质量及原生基准单独验收。
-- [ ] 记录兼容版本、未通过项、已知限制和回退版本。逐项确认第三方许可、声明文件、可公开范围与发布责任人。
+- [ ] Run `python -I -S -B -m unittest discover -s tests` in a clean checkout. Extend [contract tests](tests/test_contracts.py) for rejected requests, asset changes, registration conflicts, call order and invalid inputs. Exercise real kernels separately.
+- [ ] Check [package metadata](pyproject.toml), version, CLI, dependencies and wheel contents. Verify source, recipe and build digests. Exclude credentials, model assets, runtime logs and unreviewed binaries.
+- [ ] Validate the plan and preview first. In an isolated environment, compare direct calls and platform calls with identical inputs, precision, build and timing boundaries. Record outputs, loaded extensions, errors and failures. Evaluate task quality and the native baseline separately.
+- [ ] Record compatible versions, unresolved checks, known limitations and rollback steps. Review third-party terms, required notices, publication scope and release ownership.
