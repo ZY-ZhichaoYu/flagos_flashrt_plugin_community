@@ -9,8 +9,8 @@ import sys
 
 # SHA-256 of the sorted (relative path -> Git blob ID) map of each pinned commit.
 SOURCES = {
-    "FlashRT": ("bd21286295860f81b6f4e5d3e425ecfb06f8873e",
-                "3fccdad610a7b91a82985eef1993875b1967e8e86a6866e30e1f10ee5a64cb6b"),
+    "FlashRT": ("c3b7db03e0e47969c3c54e98206e4843b415eaa2",
+                "e5d9ffd38252d013e924dbd6c0a6d45835cd254ca29aad3318a2d39009dd6e04"),
     "FlagScale": ("703ab41586aaea80c345ce008ce0c2c98a1c8494",
                   "dff8bdd8e15ba046cf5850e40f203457d90fb64da1a3d7dc345e3fdf8689aaab"),
 }
@@ -81,6 +81,15 @@ def activate(layout):
     import flash_rt
     if Path(flash_rt.__file__).resolve() != layout.runtime / "flash_rt/__init__.py":
         raise RuntimeError("unexpected runtime")
+    from flash_rt import flash_rt_kernels
+    reject_fused(flash_rt_kernels)
+
+
+def reject_fused(kernels):
+    if any(hasattr(kernels, prefix + suffix)
+           for prefix in ("pi05_fused_nvfp4", "groot_n17_fused")
+           for suffix in ("_kernels", "_kernel_handle")):
+        raise RuntimeError("dev4 requires both experimental fused pipelines disabled")
 
 
 def check_loaded(layout, binaries, required):

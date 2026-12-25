@@ -11,6 +11,7 @@ import flagos_flashrt_plugin as plugin
 
 EXAMPLES = {
     "pi05": ("lerobot/pi05_libero_finetuned_v044", "flagscale-hf457", ("pixels", "ids")),
+    "pi05-skinny": ("lerobot/pi05_libero_finetuned_v044", "flagscale-hf457-nvfp4-skinny", ("pixels", "ids")),
     "groot": ("nvidia/GR00T-N1.7-LIBERO", "libero10-nvfp4", ("aux",)),
     "qwen3": ("Qwen/Qwen3-4B", "prefill-last", ("ids",)),
 }
@@ -21,7 +22,7 @@ def request(case, request_id):
     info = plugin.available_models()[model]
     if profile not in info["profiles"]:
         raise ValueError("example no longer matches selected plugin")
-    return dict(request_id=request_id, model=model, precision=info["precision"], profile=profile)
+    return dict(request_id=request_id, model=model, precision=info["profile_precision"][profile], profile=profile)
 
 
 def one_call(case, frame, approved_plan, *, layout=plugin.Layout()):

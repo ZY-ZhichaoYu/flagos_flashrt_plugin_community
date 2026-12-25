@@ -9,9 +9,10 @@ test ! -e src
 test ! -e cmake
 test ! -e /dev/nvidia0
 test ! -e /dev/nvidiactl
-# One SM120 build for the three community adapters. Do not link N1.7 INT8 split-K.
-case "${1:-sm120}" in
-    sm120|pi05|groot|qwen3) : ;;
+# Each variant gets a fresh build directory. The second is for static inspection only.
+case "${1:-control}" in
+    control) fused=OFF ;;
+    static-only) fused=ON ;;
     *) echo "unknown build"; exit 2 ;;
 esac
 export PATH="/usr/local/cuda-13.0/bin:$PATH" HOME=/tmp PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
@@ -26,7 +27,7 @@ cp -a /upstream/FlashRT src
 "$py" -I -S -B - <<'PY'
 import json,hashlib,pathlib
 pins={
- 'FlashRT':('bd21286295860f81b6f4e5d3e425ecfb06f8873e','3fccdad610a7b91a82985eef1993875b1967e8e86a6866e30e1f10ee5a64cb6b'),
+ 'FlashRT':('c3b7db03e0e47969c3c54e98206e4843b415eaa2','e5d9ffd38252d013e924dbd6c0a6d45835cd254ca29aad3318a2d39009dd6e04'),
  'cutlass':('da5e086dab31d63815acafdac9a9c5893b1c69e2','bdda6c23768ee84f2b776f3e5c1340b6d27d922c845cf9a52f8da5711761e4aa')
 }
 for name,directory in [('FlashRT','src'),('cutlass','/upstream/cutlass')]:
@@ -48,11 +49,16 @@ cmake -S src -B cmake -G Ninja \
   -DCMAKE_CUDA_COMPILER="$CUDA_HOME/bin/nvcc" -DCUDAToolkit_ROOT="$CUDA_HOME" \
   -DPython3_EXECUTABLE="$py" -Dpybind11_DIR="$("$py" -m pybind11 --cmakedir)" \
   -DCCACHE_PROGRAM:FILEPATH=OFF -DCUTLASS_DIR=/upstream/cutlass \
-  -DFLASHRT_ENABLE_GROOT_N17_FUSED=OFF \
+  -DFLASHRT_ENABLE_GROOT_N17_FUSED="$fused" \
+  -DFLASHRT_ENABLE_PI05_FUSED_NVFP4="$fused" \
+  -DFLASHRT_ENABLE_FUSED_SM89=OFF \
   -DFA2_ARCH_NATIVE_ONLY=ON -DFLASHRT_SLIM_BUILD=ON \
   -DFLASHRT_ENABLE_PI05_SKINNY=ON -DFLASHRT_ENABLE_PI05_NVFP4=ON \
   -DFLASHRT_ENABLE_PI05_FUSED_BF16=ON -DFLASHRT_ENABLE_PERIODIC_STYLE_NORMS=ON
-grep -Eq '^FLASHRT_ENABLE_GROOT_N17_FUSED:[A-Z]+=OFF$' cmake/CMakeCache.txt
+for name in GROOT_N17_FUSED PI05_FUSED_NVFP4; do
+  grep -Eq "^FLASHRT_ENABLE_${name}:[A-Z]+=${fused}$" cmake/CMakeCache.txt
+done
+grep -Eq '^FLASHRT_ENABLE_FUSED_SM89:[A-Z]+=OFF$' cmake/CMakeCache.txt
 cmake --build cmake --parallel 2 --target flash_rt_kernels flash_rt_fa2
 sha256sum src/flash_rt/*.so > extensions.sha256
 for lib in src/flash_rt/*.so; do readelf -d "$lib" | grep -E 'NEEDED|RPATH|RUNPATH'; done

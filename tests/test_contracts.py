@@ -28,9 +28,30 @@ class Requests(unittest.TestCase):
             self.assertEqual(plugin._resolve(req).MODEL, req["model"])
             for name in models[req["model"]]["profiles"]:
                 with self.subTest(case=case, profile=name):
-                    plugin._resolve(dict(req, profile=name))
+                    plugin._resolve(dict(req, profile=name, precision=plugin.precision_for(req["model"], name)))
             self.assertEqual(config(case, ROOT, ROOT/"worker.py")["inference"]["flashrt"]["request"],
                              request(case, "preview-" + case))
+
+    def test_precision_tier_and_control_only(self):
+        req = request("pi05-skinny", "demo-id")
+        self.assertEqual(req["precision"], "nvfp4")
+        with patch.dict(os.environ, {"FLASHRT_PI05_SKINNY_PDL": "0"}):
+            self.assertEqual(plugin.pi05.frontend_options(req["profile"]), {"precision": "nvfp4"})
+            self.assertEqual(plugin.pi05.frontend_options("flagscale-hf457"),
+                             {"precision": "bf16", "kernel_mode": "cublaslt"})
+        with patch.dict(os.environ, {}, clear=True), self.assertRaises(ValueError):
+            plugin.pi05.frontend_options(req["profile"])
+        for invalid in (dict(req, precision="bf16"), dict(req, profile="flagscale-hf457"),
+                        dict(req, profile="fused-nvfp4")):
+            with self.assertRaises(ValueError):
+                plugin._resolve(invalid)
+        for name in ("groot_n17_fused_kernels", "pi05_fused_nvfp4_kernel_handle"):
+            with self.assertRaises(RuntimeError):
+                plugin.integrity.reject_fused(NS(**{name: object()}))
+
+    def test_skinny_rejects_incomplete_paths(self):
+        with self.assertRaises(RuntimeError):
+            plugin.pi05.check_skinny(NS(pipeline=NS(_skinny=True)))
 
     def test_no_assets_for_invalid_requests(self):
         ok = request("qwen3", "q-123")

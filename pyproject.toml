@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flagos-flashrt-plugin"
-version = "0.1.0.dev3"
+version = "0.1.0.dev4"
 description = "Source-built FlashRT sessions for FlagScale"
+license = {file = "LICENSE"}
 requires-python = ">=3.11"
 dependencies = []
 

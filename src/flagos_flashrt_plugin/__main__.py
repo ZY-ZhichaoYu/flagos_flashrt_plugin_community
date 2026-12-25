@@ -2,7 +2,7 @@
 import argparse
 import json
 
-from . import __version__, available_models, plan
+from . import __version__, available_models, plan, precision_for
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
         payload = {"version": __version__, "registered": available_models(), "inference": False}
     else:
         request = dict(model=args.model, profile=args.profile, request_id=args.request_id,
-                       precision=available_models()[args.model]["precision"])
+                       precision=precision_for(args.model, args.profile))
         payload = {"local_plan": plan(request), "submitted_to_platform": False, "inference": False}
     print(json.dumps(payload, sort_keys=True))
 

@@ -8,8 +8,8 @@ import tarfile
 import urllib.request
 
 REPOS = {
-    "FlashRT": ("flashrt-project/FlashRT", "bd21286295860f81b6f4e5d3e425ecfb06f8873e",
-                "3fccdad610a7b91a82985eef1993875b1967e8e86a6866e30e1f10ee5a64cb6b"),
+    "FlashRT": ("flashrt-project/FlashRT", "c3b7db03e0e47969c3c54e98206e4843b415eaa2",
+                "e5d9ffd38252d013e924dbd6c0a6d45835cd254ca29aad3318a2d39009dd6e04"),
     "FlagScale": ("flagos-ai/FlagScale", "703ab41586aaea80c345ce008ce0c2c98a1c8494",
                   "dff8bdd8e15ba046cf5850e40f203457d90fb64da1a3d7dc345e3fdf8689aaab"),
     "cutlass": ("NVIDIA/cutlass", "da5e086dab31d63815acafdac9a9c5893b1c69e2",

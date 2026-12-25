@@ -5,13 +5,22 @@ import re
 from .integrity import Layout, activate, build, check_loaded
 from . import pi05, groot, qwen3
 
-__version__ = "0.1.0.dev3"
+__version__ = "0.1.0.dev4"
 _ADAPTERS = {m.MODEL: m for m in (pi05, groot, qwen3)}
+
+
+def precision_for(model, profile):
+    adapter = _ADAPTERS.get(model)
+    if adapter is None or profile not in adapter.PROFILES:
+        raise ValueError("unsupported model or input convention")
+    return getattr(adapter, "PROFILE_PRECISION", {}).get(profile, adapter.PRECISION)
 
 
 def available_models():
     """Static capabilities. Registration is not proof of a measured result."""
-    return {m.MODEL: {"precision": m.PRECISION, "profiles": m.PROFILES} for m in _ADAPTERS.values()}
+    return {m.MODEL: {"precision": m.PRECISION, "profiles": m.PROFILES,
+                      "profile_precision": {p: precision_for(m.MODEL, p) for p in m.PROFILES}}
+            for m in _ADAPTERS.values()}
 
 
 def _resolve(request):
@@ -21,12 +30,9 @@ def _resolve(request):
     rid = request["request_id"]
     if not isinstance(rid, str) or not re.fullmatch(r"[a-z][a-z0-9-]{2,63}", rid):
         raise ValueError("request_id")
-    adapter = _ADAPTERS.get(request["model"])
-    if adapter is None or request["precision"] != adapter.PRECISION:
+    if request["precision"] != precision_for(request["model"], request["profile"]):
         raise ValueError("unregistered model or precision")
-    if request["profile"] not in adapter.PROFILES:
-        raise ValueError("unsupported input convention")
-    return adapter
+    return _ADAPTERS[request["model"]]
 
 
 def plan(request, *, layout=Layout()):

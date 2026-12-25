@@ -1,5 +1,6 @@
 """Adapter for the public v044 two-view policy at the normalized chunk boundary."""
 import json
+import os
 from types import SimpleNamespace
 
 from .integrity import readonly, sha256
@@ -7,7 +8,9 @@ from .artifacts import FA2, KERNELS, SM120, require_tensor
 
 MODEL = "lerobot/pi05_libero_finetuned_v044"
 PRECISION = "bf16"
-PROFILES = ("upstream", "flagscale-hf457")
+SKINNY = "flagscale-hf457-nvfp4-skinny"
+PROFILES = ("upstream", "flagscale-hf457", SKINNY)
+PROFILE_PRECISION = {SKINNY: "nvfp4"}
 PROJECTOR = "model.paligemma_with_expert.paligemma.model.multi_modal_projector.linear."
 MAPPED = (FA2, KERNELS)
 BINARIES = SM120
@@ -63,30 +66,58 @@ def fold_visual_divisor(mapping, width):
     return out
 
 
+def frontend_options(profile):
+    if profile not in PROFILES:
+        raise ValueError("unrecognized projector convention")
+    if profile == SKINNY:
+        # The LeRobot tier sets kernel_mode and decoder_wide_rows. Repeating them is rejected.
+        if os.environ.get("FLASHRT_PI05_SKINNY_PDL") != "0":
+            raise ValueError("require FLASHRT_PI05_SKINNY_PDL=0")
+        return {"precision": PROFILE_PRECISION[profile]}
+    return {"precision": PRECISION, "kernel_mode": "cublaslt"}
+
+
+def check_skinny(model):
+    pipeline = model.pipeline
+    expected = {"_skinny": True, "_skinny_wide": True, "_skinny_attn_wide": True,
+                "_ffn_fp4": True, "_dec_fp4": True, "fp8_calibrated": True,
+                "_mega_requested": False, "_skinny_pdl": False}
+    if any(not hasattr(pipeline, k) or bool(getattr(pipeline, k)) != v for k, v in expected.items()):
+        raise RuntimeError("unexpected NVFP4 policy path")
+    return expected
+
+
 class Engine:
     def __init__(self, layout, profile):
         from flash_rt.hosts.lerobot.pi05 import build_frontend
         cfg = json.loads((layout.weights / "config.json").read_text())
-        if profile not in PROFILES:
-            raise ValueError("unrecognized projector convention")
+        options = frontend_options(profile)
+        if profile == SKINNY:
+            import torch
+            if torch.cuda.get_device_properties(0).multi_processor_count != 36:
+                raise RuntimeError("skinny trial reviewed only for 36 SMs")
         self.profile = profile
         policy = descriptor(cfg)
         directory = str(layout.weights)
-        if profile == "flagscale-hf457":
+        if profile in ("flagscale-hf457", SKINNY):
             from safetensors.torch import load_file
             raw = load_file(str(layout.weights / "model.safetensors"))
             # Public build_frontend accepts a policy.state_dict() instead of a directory.
             policy.state_dict = lambda: fold_visual_divisor(raw, 2048)
             directory = None
         self.model = build_frontend(
-            policy, checkpoint_dir=directory, precision=PRECISION,
+            policy, checkpoint_dir=directory, **options,
             hardware="rtx_sm120", batching="rows", prompt_mode="exact",
-            kernel_mode="cublaslt", cache_frames=1, vision_pool_factor=1)
+            cache_frames=1, vision_pool_factor=1)
 
     def prepare(self, *, pixels, ids):
         views = convert(pixels, ids)
         self.length = len(ids)
+        if self.profile == SKINNY and self.length != 144:
+            raise ValueError("skinny trial requires exactly 144 valid tokens")
         self.model.calibrate_samples([dict(prompt_tokens=ids, image_tensors=views)])
+        if self.profile == SKINNY:
+            check_skinny(self.model)
 
     def predict(self, *, pixels, ids, noise):
         require_tensor(noise, (1, 50, 32), "float32")
@@ -103,4 +134,5 @@ class Engine:
         return dict(profile=self.profile, engine=type(self.model).__name__, pipeline=type(self.model.pipeline).__name__,
                     converted_digest=self.model.weights_digest(), precision=self.model.effective_precision(),
                     graph=bool(self.model.graph_recorded), num_views=2, num_steps=10,
-                    prompt_mode="exact", cache_frames=1)
+                    prompt_mode="exact", cache_frames=1, fp8_layout=self.model.fp8_layout,
+                    path_flags=check_skinny(self.model) if self.profile == SKINNY else {})
